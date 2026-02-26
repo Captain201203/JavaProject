@@ -7,6 +7,7 @@ import com.example.demo.model.ClassModel;
 
 @Repository
 public interface ClassRepository extends MongoRepository<ClassModel, String> {
+    boolean existsByClassId(String classId);
     
 }
 

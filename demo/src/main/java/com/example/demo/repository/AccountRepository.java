@@ -8,4 +8,6 @@ import com.example.demo.model.AccountModel;
 @Repository
 public interface AccountRepository extends MongoRepository<AccountModel, String> {
 
+    boolean existsByUserName(String userName);
+
 }

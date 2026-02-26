@@ -19,36 +19,43 @@ import com.example.demo.service.AccountService;
 @RestController
 @RequestMapping("/api/accounts")
 @CrossOrigin(origins = "*")
-
 public class AccountController {
 
     @Autowired
     private AccountService accountService;
 
+    // Lấy danh sách tài khoản (thường chỉ dành cho Admin)
     @GetMapping
     public ResponseEntity<List<AccountModel>> getAccountList() {
         return ResponseEntity.ok(accountService.getAccountList());
     }
 
+    // Tìm tài khoản theo ID
     @GetMapping("/{accountId}")
     public ResponseEntity<AccountModel> getAccountById(@PathVariable String accountId) {
         return ResponseEntity.ok(accountService.getAccountById(accountId));
     }
 
+    // API này nên dùng để tạo tài khoản GIÁO VIÊN hoặc ADMIN thủ công
     @PostMapping
-    public ResponseEntity<AccountModel> createAccount(@RequestBody AccountModel account) {
-        return ResponseEntity.ok(accountService.createAccount(account));
+    public ResponseEntity<?> createAccount(@RequestBody AccountModel account) {
+        try {
+            return ResponseEntity.ok(accountService.createAccount(account));
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
     }
 
+    // Cập nhật tài khoản (Ví dụ: đổi Role hoặc đổi mật khẩu)
     @PutMapping("/{accountId}")
     public ResponseEntity<AccountModel> updateAccount(@PathVariable String accountId, @RequestBody AccountModel account) {
         return ResponseEntity.ok(accountService.updateAccount(accountId, account));
     }
 
+    // Xóa tài khoản
     @DeleteMapping("/{accountId}")
     public ResponseEntity<Void> deleteAccount(@PathVariable String accountId) {
         accountService.deleteAccount(accountId);
-        return ResponseEntity.noContent().build(); // Trả về 204 No Content
+        return ResponseEntity.noContent().build();
     }
-    
 }

@@ -23,16 +23,22 @@ public class ClassService {
     }
     
     public ClassModel createClass(ClassModel classModel) {
+        if(classRepository.existsById(classModel.getClassId())){
+            throw new RuntimeException("Class already exist");
+        }
         return classRepository.save(classModel);
     }
     
     public ClassModel updateClass(String classId, ClassModel classModel) {
-        ClassModel c = classRepository.findById(classId).orElseThrow();
+        ClassModel c = classRepository.findById(classId).orElseThrow(()->new RuntimeException("Class does not exist"));
         c.setClassName(classModel.getClassName());
         return classRepository.save(c);
     }
     
     public void deleteClass(String classId) {
+        if(!classRepository.existsById(classId)){
+            throw new RuntimeException("Class does not exist");
+        }
         classRepository.deleteById(classId);
     }
     

@@ -7,5 +7,8 @@ import com.example.demo.model.MajorModel;
 
 @Repository
 public interface MajorRepository extends MongoRepository<MajorModel, String> {
+
+
+    boolean existsByMajorName(String majorName);
     
 }

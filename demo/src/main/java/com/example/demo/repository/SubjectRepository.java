@@ -7,5 +7,6 @@ import com.example.demo.model.SubjectModel;
 
 @Repository
 public interface SubjectRepository extends MongoRepository<SubjectModel, String> {  
+    boolean existsBySubjectId(String subjectId);
 
 }

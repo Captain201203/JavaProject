@@ -36,8 +36,14 @@ public class SubjectControlelr {
     }
 
     @PostMapping
-    public ResponseEntity<SubjectModel> createSubject(@RequestBody SubjectModel subject) {
-        return ResponseEntity.ok(subjectService.createSubject(subject));
+    public ResponseEntity<?> createSubject(@RequestBody SubjectModel subject) {
+        try {
+            SubjectModel created = subjectService.createSubject(subject);
+            return ResponseEntity.ok(created);
+        } catch (RuntimeException e) {
+            // Trả về lỗi 400 (Bad Request) kèm tin nhắn lỗi từ Service
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
     }
 
     @PutMapping("/{subjectId}")
