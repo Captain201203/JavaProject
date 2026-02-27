@@ -2,6 +2,7 @@ package com.example.demo.model;
 
 import java.util.Date;
 
+import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import lombok.AllArgsConstructor;
@@ -19,6 +20,7 @@ import lombok.Setter;
 
 public class SemesterModel {
 
+    @Id
     private String semesterId;
     private String semesterName;
     private Date startDate;

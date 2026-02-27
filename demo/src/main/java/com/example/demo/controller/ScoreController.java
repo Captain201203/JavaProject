@@ -42,7 +42,7 @@ public class ScoreController {
     // POST: /api/scores (Tạo mới)
     @PostMapping
     public ScoreModel create(@RequestBody ScoreModel score) {
-        return scoreService.saveOrUpdateScore(score);
+        return scoreService.createScore(score);
     }
 
     // PUT: /api/scores/{id} (Cập nhật)
@@ -58,7 +58,7 @@ public class ScoreController {
             existingScore.setExamScore(scoreDetails.getExamScore());
             existingScore.setSemester(scoreDetails.getSemester());
             
-            ScoreModel updatedScore = scoreService.saveOrUpdateScore(existingScore);
+            ScoreModel updatedScore = scoreService.updateScore(id, existingScore);
             return ResponseEntity.ok(updatedScore);
         }).orElse(ResponseEntity.notFound().build());
     }

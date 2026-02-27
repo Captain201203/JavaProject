@@ -1,5 +1,6 @@
 package com.example.demo.model;
 
+import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import lombok.AllArgsConstructor;
@@ -16,9 +17,11 @@ import lombok.Setter;
 @AllArgsConstructor
 
 public class SubjectModel {
-
+    
+    @Id
     private String subjectId;
     private String subjectName;
     private String majorName;
     
 }
+

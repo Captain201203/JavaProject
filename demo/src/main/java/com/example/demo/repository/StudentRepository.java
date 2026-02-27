@@ -7,4 +7,5 @@ import com.example.demo.model.StudentModel;
 
 @Repository
 public interface StudentRepository extends MongoRepository<StudentModel, String> {
+    boolean existsById(String id);
 }
