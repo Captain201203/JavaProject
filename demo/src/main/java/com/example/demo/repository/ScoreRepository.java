@@ -7,5 +7,6 @@ import com.example.demo.model.ScoreModel;
 
 @Repository
 public interface ScoreRepository extends MongoRepository<ScoreModel, String> {
+    boolean existsByStudentIdAndSubjectIdAndSemester(String studentId, String subjectId, String semester);
     
 }

@@ -65,7 +65,6 @@ function StudentSelectionContent() {
 
   return (
     <div className="flex min-h-screen bg-background">
-      <Sidebar />
       
       <main className="flex-1 overflow-auto">
         <div className="p-8">
@@ -123,7 +122,7 @@ function StudentSelectionContent() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               {students.map((student) => (
                 <Card 
-                  key={student._id || student.studentId}
+                  key={ student.studentId}
                   className="group cursor-pointer border-2 hover:border-teal-600 transition-all duration-200 shadow-sm"
                   onClick={() => handleSelect(student)}
                 >

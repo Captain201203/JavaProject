@@ -31,15 +31,22 @@ public class StudentService {
         return studentRepository.findAll();
     }
 
-    public StudentModel getStudentById(String mssv) {
-        return studentRepository.findById(mssv).orElseThrow();
+    public List<StudentModel> getStudentByClass(String classId) {
+        return studentRepository.findByClassId(classId);
+    }
+
+    public StudentModel getStudentById(String studentId) {
+        return studentRepository.findById(studentId).orElseThrow(()->new RuntimeException("Student does not exist"));
     }
 
     @Transactional
     public StudentModel createStudent(StudentModel student) {
         // 1. Kiểm tra tồn tại MSSV
-        if (studentRepository.existsById(student.getMssv())) {
-            throw new RuntimeException("Student with MSSV " + student.getMssv() + " already exists");
+
+        System.out.println("DEBUG: Student Name nhận được: " + student.getStudentName());
+        System.out.println("DEBUG: Student ID: " + student.getStudentId());
+        if (studentRepository.existsById(student.getStudentId())) {
+            throw new RuntimeException("Student with MSSV " + student.getStudentId() + " already exists");
         }
 
         // 2. Kiểm tra tồn tại Lớp học
@@ -48,7 +55,7 @@ public class StudentService {
         }
 
         // 3. Kiểm tra trùng lặp Email trong bảng Account (để tránh lỗi trùng username)
-        if (accountRepository.existsByUserName(student.getEmail())) {
+        if (accountRepository.existsByUsername(student.getEmail())) {
             throw new RuntimeException("Email already used for another account");
         }
 
@@ -57,8 +64,8 @@ public class StudentService {
 
         // 5. Tạo và lưu Account
         AccountModel newAccount = new AccountModel();
-        newAccount.setUserName(savedStudent.getEmail());
-        newAccount.setPassword(savedStudent.getMssv()); 
+        newAccount.setUsername(savedStudent.getEmail());
+        newAccount.setPassword(savedStudent.getStudentId());
         newAccount.setRole("STUDENT");
 
         accountRepository.save(newAccount);
@@ -74,7 +81,7 @@ public class StudentService {
             throw new RuntimeException("Class does not exist");
         }
         
-        s.setName(student.getName());
+        s.setStudentName(student.getStudentName());
         s.setEmail(student.getEmail());
         s.setPhone(student.getPhone());
         return studentRepository.save(s);

@@ -1,5 +1,7 @@
 package com.example.demo.model;
 
+import java.time.LocalDate;
+
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
@@ -19,10 +21,12 @@ import lombok.Setter;
 @AllArgsConstructor
 public class StudentModel {
     @Id
-    private String mssv;
+    private String studentId;
    
-    private String name;
+    private String studentName;
     private String email;
     private String phone; 
+    private LocalDate dateOfBirth;
+
     private String classId;
 }

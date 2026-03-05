@@ -2,8 +2,6 @@
 
 import { useState, useEffect, Suspense } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
-import Link from "next/link"
-import { Sidebar } from "@/app/components/dasboard/sidebar"
 import { scoreService } from "@/app/service/score/service"
 import { studentService } from "@/app/service/student/service"
 import { subjectService } from "@/app/service/subject/service"
@@ -15,7 +13,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { Loader2, Save, ChevronLeft, Trash2, Edit2, AlertCircle } from "lucide-react"
+import { Loader2, Save, ChevronLeft, Trash2, Edit2 } from "lucide-react"
 
 function ScoreInputFormContent() {
   const router = useRouter()
@@ -29,7 +27,7 @@ function ScoreInputFormContent() {
 
   const [student, setStudent] = useState<IStudent | null>(null)
   const [subjectData, setSubjectData] = useState<ISubject | null>(null)
-  const [scoresList, setScoresList] = useState<IScore[]>([]) // Danh sách điểm hiển thị ở bảng
+  const [scoresList, setScoresList] = useState<IScore[]>([])
   const [loading, setLoading] = useState(true)
   const [submitting, setSubmitting] = useState(false)
 
@@ -49,31 +47,65 @@ function ScoreInputFormContent() {
 
   const loadData = async () => {
     try {
-      setLoading(true)
+      setLoading(true);
+      console.log("--- BẮT ĐẦU LOAD DATA ---");
+      console.log("Params từ URL:", { semester, subject, classId, studentId });
+
       const [studentData, subjectDataResult, allScores] = await Promise.all([
         studentService.getById(studentId!),
         subjectService.getById(subject!),
-        scoreService.getAll() // Hoặc scoreService.getByClass(classId!) nếu có
-      ])
+        scoreService.getAll()
+      ]);
       
-      setStudent(studentData)
-      setSubjectData(subjectDataResult)
+      setStudent(studentData);
+      setSubjectData(subjectDataResult);
 
-      // Lọc danh sách điểm thuộc lớp và môn học hiện tại
-      const filteredScores = Array.isArray(allScores) 
-        ? allScores.filter(s => s.className === classId && s.subjectId === subject)
-        : []
-      setScoresList(filteredScores)
+      console.log("Tổng số bản ghi điểm nhận được từ Server:", allScores?.length);
+
+      if (Array.isArray(allScores)) {
+        // Log bản ghi đầu tiên để kiểm tra cấu trúc trường (ví dụ subjectId hay subject_id)
+        if (allScores.length > 0) {
+          console.log("Cấu trúc 1 bản ghi mẫu từ DB:", allScores[0]);
+        }
+
+        const filteredScores = allScores.filter(s => {
+          const matchClass = String(s.className).trim() === String(classId).trim();
+          const matchSubject = String(s.subjectId).trim() === String(subject).trim();
+          const matchSemester = String(s.semester).trim() === String(semester).trim();
+
+          // Log chi tiết lý do tại sao một bản ghi bị loại bỏ
+          if (s.studentId === studentId) {
+             console.log(`Kiểm tra khớp cho SV ${s.studentId}:`, {
+                matchClass, 
+                dbClass: s.className, urlClass: classId,
+                matchSubject, 
+                dbSub: s.subjectId, urlSub: subject,
+                matchSemester,
+                dbSem: s.semester, urlSem: semester
+             });
+          }
+
+          return matchClass && matchSubject && matchSemester;
+        });
+
+        console.log("Kết quả sau khi lọc (filteredScores):", filteredScores);
+        setScoresList(filteredScores);
+      } else {
+        console.error("Dữ liệu allScores không phải là mảng:", allScores);
+      }
 
     } catch (err: any) {
-      setError("Không thể tải dữ liệu. Vui lòng kiểm tra lại.")
+      console.error("Lỗi trong loadData:", err);
+      setError("Không thể tải dữ liệu.");
     } finally {
-      setLoading(false)
+      setLoading(false);
+      console.log("--- KẾT THÚC LOAD DATA ---");
     }
   }
 
+  // ... các hàm handleEdit, handleDelete, handleSubmit giữ nguyên logic cũ ...
   const handleEdit = (score: IScore) => {
-    setEditingScoreId(score._id || null)
+    setEditingScoreId(score.id || null)
     setEx1Score(score.ex1Score.toString())
     setEx2Score(score.ex2Score.toString())
     setExamScore(score.examScore.toString())
@@ -85,17 +117,17 @@ function ScoreInputFormContent() {
     try {
       await scoreService.delete(id)
       alert("Xóa thành công!")
-      loadData() // Tải lại bảng
+      loadData()
     } catch (err) {
       alert("Lỗi khi xóa điểm")
     }
   }
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setSubmitting(true)
     try {
       const scoreData: Partial<IScore> = {
+        id: editingScoreId || undefined, // QUAN TRỌNG: Gửi kèm ID nếu đang ở chế độ sửa
         studentId: student?.studentId,
         subjectId: subject!,
         subjectName: subjectData?.subjectName,
@@ -112,8 +144,9 @@ function ScoreInputFormContent() {
       // Reset form
       setEx1Score(""); setEx2Score(""); setExamScore(""); setEditingScoreId(null)
       loadData()
-    } catch (err) {
-      setError("Lỗi khi lưu điểm")
+    } catch (err: any) {
+      // Hiển thị message lỗi từ Backend trả về
+      setError(err.message || "Lỗi khi lưu điểm");
     } finally {
       setSubmitting(false)
     }
@@ -123,10 +156,8 @@ function ScoreInputFormContent() {
 
   return (
     <div className="flex min-h-screen bg-background">
-      <Sidebar />
       <main className="flex-1 p-8 overflow-auto">
         <div className="max-w-6xl mx-auto space-y-8">
-          {/* Header & Breadcrumb */}
           <div className="flex justify-between items-end border-b pb-4">
             <div>
               <h1 className="text-2xl font-bold text-teal-700">Nhập & Quản Lý Điểm</h1>
@@ -136,7 +167,6 @@ function ScoreInputFormContent() {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            {/* Form Nhập Điểm */}
             <Card className="lg:col-span-1 h-fit shadow-md border-t-4 border-teal-600">
               <CardHeader>
                 <CardTitle className="text-lg">{editingScoreId ? "Chỉnh sửa điểm" : "Nhập điểm mới"}</CardTitle>
@@ -166,7 +196,6 @@ function ScoreInputFormContent() {
               </CardContent>
             </Card>
 
-            {/* Bảng Điểm */}
             <Card className="lg:col-span-2 shadow-md">
               <CardHeader>
                 <CardTitle className="text-lg flex items-center justify-between">
@@ -190,19 +219,20 @@ function ScoreInputFormContent() {
                     <TableBody>
                       {scoresList.length > 0 ? (
                         scoresList.map((s) => (
-                          <TableRow key={s._id} className={s.studentId === studentId ? "bg-teal-50/50" : ""}>
+                          <TableRow key={s.id} className={s.studentId === studentId ? "bg-teal-50/50" : ""}>
                             <TableCell className="font-medium">{s.studentId}</TableCell>
                             <TableCell>{s.ex1Score}</TableCell>
                             <TableCell>{s.ex2Score}</TableCell>
                             <TableCell>{s.examScore}</TableCell>
                             <TableCell className="font-bold text-teal-700">
-                              {((s.ex1Score + s.ex2Score + s.examScore) / 3).toFixed(1)}
+                               {/* Ưu tiên dùng finalScore từ server nếu có */}
+                              {s.finalScore ? s.finalScore.toFixed(1) : ((s.ex1Score + s.ex2Score + s.examScore) / 3).toFixed(1)}
                             </TableCell>
                             <TableCell className="text-right space-x-2">
                               <Button variant="ghost" size="icon" className="h-8 w-8 text-blue-600" onClick={() => handleEdit(s)}>
                                 <Edit2 className="h-4 w-4" />
                               </Button>
-                              <Button variant="ghost" size="icon" className="h-8 w-8 text-red-600" onClick={() => handleDelete(s._id!)}>
+                              <Button variant="ghost" size="icon" className="h-8 w-8 text-red-600" onClick={() => handleDelete(s.id!)}>
                                 <Trash2 className="h-4 w-4" />
                               </Button>
                             </TableCell>
@@ -211,7 +241,7 @@ function ScoreInputFormContent() {
                       ) : (
                         <TableRow>
                           <TableCell colSpan={6} className="text-center py-10 text-muted-foreground">
-                            Chưa có dữ liệu điểm cho môn này.
+                            Chưa có dữ liệu điểm khớp với bộ lọc này.
                           </TableCell>
                         </TableRow>
                       )}

@@ -34,6 +34,7 @@ export default function ClassFormPage() {
 
   const [formData, setFormData] = useState<IClass>({
     classId: "",
+    className:"",
     majorName: "",
     teacherName: "",
   });
@@ -50,6 +51,7 @@ export default function ClassFormPage() {
           if (data) {
             setFormData({
               classId: data.classId || "",
+              className: data.className || "",
               majorName: data.majorName || "",
               teacherName: data.teacherName || "",
             });

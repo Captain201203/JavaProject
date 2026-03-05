@@ -13,6 +13,7 @@ import com.example.demo.repository.SemesterRepository;
 import com.example.demo.repository.StudentRepository;
 import com.example.demo.repository.SubjectRepository;
 
+
 @Service
 public class ScoreService {
 
@@ -55,6 +56,21 @@ public class ScoreService {
         if (!classRepository.existsByClassName(score.getClassName())) {
             throw new RuntimeException("Lớp " + score.getClassName() + " không có trong danh sách quản lý.");
         }
+
+        // Kiểm tra 2 bảng điểm trùng học kì, nếu trùng mã học kì thì ko được phép thêm mới
+        if (score.getId() == null) {
+                boolean isExisted = scoreRepository.existsByStudentIdAndSubjectIdAndSemester(
+                    score.getStudentId(), 
+                    score.getSubjectId(), 
+                    score.getSemester()
+                );
+
+            if (isExisted) {
+                throw new RuntimeException("Sinh viên " + score.getStudentId() + 
+                    " đã có điểm môn " + score.getSubjectId() + " trong học kỳ này.");
+            }
+        }
+  
 
         // 5. Kiểm tra logic điểm số (Validation thủ công bổ sung)
         validateScore(score.getEx1Score(), "Điểm cột 1");

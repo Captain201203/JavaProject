@@ -15,14 +15,14 @@ class AuthService extends BaseApiService {
       body: JSON.stringify(data),
     });
 
+    // HandleResponse sẽ ném lỗi nếu status không phải 2xx, giúp catch ở LoginPage hoạt động
     const response = await this.handleResponse<ILoginResponse>(res);
-    
 
-    if (response.token) {
-      localStorage.setItem("token", response.token);
-      localStorage.setItem("user_role", response.user.role);
- 
-      localStorage.setItem("student_session", response.user.accountId);
+    if (response && response.role) {
+      // Vì Backend chưa trả về JWT, ta dùng accountId làm token tạm thời
+      localStorage.setItem("token", response.accountId); 
+      localStorage.setItem("user_role", response.role);
+      localStorage.setItem("student_session", response.accountId);
     }
     
     return response;

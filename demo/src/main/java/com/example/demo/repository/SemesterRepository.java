@@ -7,5 +7,7 @@ import com.example.demo.model.SemesterModel;
 
 @Repository
 public interface SemesterRepository extends MongoRepository<SemesterModel, String> {
+
+   
     
 }

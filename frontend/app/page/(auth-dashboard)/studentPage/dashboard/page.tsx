@@ -59,20 +59,7 @@ export default function StudentDashboard() {
     <div className="min-h-screen bg-slate-50 p-4 md:p-8">
       <div className="max-w-6xl mx-auto space-y-6">
         {/* Header Section */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-xl shadow-sm border">
-          <div className="flex items-center gap-4">
-            <div className="bg-teal-100 p-3 rounded-full text-teal-700">
-              <User size={28} />
-            </div>
-            <div>
-              <h2 className="text-2xl font-bold text-slate-800">Cổng Thông Tin Sinh Viên</h2>
-              <p className="text-slate-500">Mã SV: {localStorage.getItem("student_session")}</p>
-            </div>
-          </div>
-          <Button variant="outline" onClick={handleLogout} className="text-red-600 border-red-200 hover:bg-red-50">
-            <LogOut className="w-4 h-4 mr-2" /> Đăng xuất
-          </Button>
-        </div>
+
 
         {/* Scores Table */}
         <Card className="shadow-md border-none overflow-hidden">

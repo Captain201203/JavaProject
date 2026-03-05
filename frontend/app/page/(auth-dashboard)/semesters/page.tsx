@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation"
 import { semesterService } from "../../../service/semester/service"
 import { ISemester } from "../../../types/semester/type"
 
-import { Sidebar } from "../../../components/dasboard/sidebar"
+
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card, CardContent } from "@/components/ui/card"

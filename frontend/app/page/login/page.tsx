@@ -32,25 +32,28 @@ export default function LoginPage() {
     }, []);
 
   const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setLoading(true)
-    setError("")
+    e.preventDefault();
+    setLoading(true);
+    setError("");
 
     try {
-      const response = await authService.login({ username, password });
+      // Gửi đúng trường userName (N viết hoa) khớp với DTO Backend
+      const response = await authService.login({ username: username, password: password });
       
-      // Phân quyền điều hướng dựa trên Role
-      if (response.user.role === 'admin') {
-        router.push("/page/dashboard"); // Chuyển hướng đến trang Dashboard
-      } else if (response.user.role === 'student') {
+      // Kiểm tra trực tiếp trên response
+      if (response.role === 'ADMIN') {
+        router.push("/page/dashboard");
+      } else if (response.role === 'STUDENT') {
         router.push("/page/studentPage/dashboard");
       } else {
+        // Role TEACHER hoặc các role khác
         router.push("/page/scores/input/semester");
       }
     } catch (err: any) {
-      setError("Tài khoản hoặc mật khẩu không chính xác");
+      // Lấy message từ GlobalExceptionHandler trả về
+      setError(err.message || "Tài khoản hoặc mật khẩu không chính xác");
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
   }
 

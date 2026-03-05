@@ -1,5 +1,6 @@
 package com.example.demo.model;
 
+import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import lombok.AllArgsConstructor;
@@ -17,8 +18,10 @@ import lombok.Setter;
 
 
 public class AccountModel {
+
+    @Id
     private String accountId;
-    private String userName;
+    private String username;
     private String password;
     private String role;
     

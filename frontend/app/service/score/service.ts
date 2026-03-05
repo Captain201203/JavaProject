@@ -30,8 +30,9 @@ class ScoreService extends BaseApiService {
             headers: headers 
         });
 
-        const response = await this.handleResponse<{ success: boolean; data: IScore[] }>(res);
-        return response.data;
+        const response = await this.handleResponse<IScore[]>(res);
+        console.log("Dữ liệu mảng từ Backend:", response); // Thêm log để kiểm tra
+        return response;
     }
 
     /**
@@ -46,8 +47,8 @@ class ScoreService extends BaseApiService {
             },
             body: JSON.stringify(data),
         });
-        const response = await this.handleResponse<{ success: boolean; data: IScore }>(res);
-        return response.data;
+        const response = await this.handleResponse<IScore>(res);
+        return response;
     }
 
     /**

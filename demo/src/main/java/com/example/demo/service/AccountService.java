@@ -29,7 +29,7 @@ public class AccountService {
     
     public AccountModel updateAccount(String accountId, AccountModel accountModel) {
         AccountModel a = accountRepository.findById(accountId).orElseThrow();
-        a.setUserName(accountModel.getUserName());
+        a.setUsername(accountModel.getUsername());
         a.setPassword(accountModel.getPassword());
         a.setRole(accountModel.getRole());
         return accountRepository.save(a);

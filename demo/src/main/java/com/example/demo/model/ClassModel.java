@@ -20,6 +20,8 @@ import lombok.Setter;
 public class ClassModel {
     @Id
     private String classId;
+
     private String className;
+    private String teacherName;
     
 }

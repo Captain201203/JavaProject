@@ -12,15 +12,15 @@ import {
 } from "lucide-react"
 
 const navItems = [
-  { title: "Dashboard", href: "/page/dashboard", icon: LayoutDashboard, roles: ["admin", "teacher"] },
-  { title: "Input Scores", href: "/page/scores/input/semester", icon: PenTool, roles: ["admin", "teacher"] },
-  { title: "Accounts", href: "/page/account", icon: UserCog, roles: ["admin"] },
-  { title: "Students", href: "/page/students", icon: Users, roles: ["admin", "teacher"] },
-  { title: "Classes", href: "/page/classes", icon: BookOpen, roles: ["admin", "teacher"] },
-  { title: "Teachers", href: "/page/teachers", icon: GraduationCap, roles: ["admin"] },
-  { title: "Majors", href: "/page/majors", icon: BookOpen, roles: ["admin"] },
-  { title: "Semesters", href: "/page/semesters", icon: Calendar, roles: ["admin"] },
-  { title: "Subjects", href: "/page/subjects", icon: BookMarked, roles: ["admin", "teacher"] },
+  { title: "Dashboard", href: "/page/dashboard", icon: LayoutDashboard, roles: ["ADMIN", "TEACHER"] },
+  { title: "Input Scores", href: "/page/scores/input/semester", icon: PenTool, roles: ["ADMIN", "TEACHER"] },
+  { title: "Accounts", href: "/page/account", icon: UserCog, roles: ["ADMIN"] },
+  { title: "Students", href: "/page/students", icon: Users, roles: ["ADMIN", "TEACHER"] },
+  { title: "Classes", href: "/page/classes", icon: BookOpen, roles: ["ADMIN", "TEACHER"] },
+  { title: "Teachers", href: "/page/teachers", icon: GraduationCap, roles: ["ADMIN"] },
+  { title: "Majors", href: "/page/majors", icon: BookOpen, roles: ["ADMIN"] },
+  { title: "Semesters", href: "/page/semesters", icon: Calendar, roles: ["ADMIN"] },
+  { title: "Subjects", href: "/page/subjects", icon: BookMarked, roles: ["ADMIN", "TEACHER"] },
 ]
 
 export function Sidebar() {

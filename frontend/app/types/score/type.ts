@@ -1,5 +1,5 @@
 export interface IScore {
-    _id?: string;
+    id?: string;          // Đổi từ _id thành id để khớp Backend
     studentId: string;
     subjectId: string;
     subjectName?: string;
@@ -7,10 +7,10 @@ export interface IScore {
     ex1Score: number;
     ex2Score: number;
     examScore: number;
-    finalScore: number;    // Điểm tổng kết hệ 10
-    GPA?: number;          // Hệ 4
-    letterGrade?: string;  // A, B, C...
-    semester: string;      // Chính là semesterId từ bảng Semester
+    finalScore: number;
+    gpa?: number;         // Đổi từ GPA thành gpa để khớp Backend
+    letterGrade?: string;
+    semester: string;
     createdAt?: string;
     updatedAt?: string;
 }
