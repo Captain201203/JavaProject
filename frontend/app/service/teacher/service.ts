@@ -2,51 +2,12 @@ import { ITeacher } from "@/app/types/teacher/type";
 import { BaseApiService } from "../baseApi/service";
 
 class TeacherService extends BaseApiService {
-
-    constructor() {
-        super('teachers');
-
-    }
-
-    public async getAll(): Promise<ITeacher[]> {
-        const res = await fetch(this.endpoint, {
-            cache: 'no-store',
-            method: 'GET'
-        });
-        return this.handleResponse<ITeacher[]>(res);
-    }
-
-    public async getById(teacherId: string): Promise<ITeacher> {
-        const res = await fetch(`${this.endpoint}/${teacherId}`, {
-            method: 'GET'
-        });
-        return this.handleResponse<ITeacher>(res);
-    }
-
-    public async create(data: Omit<ITeacher, '_id'>): Promise<ITeacher> {
-        const res = await fetch(this.endpoint, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(data),
-        });
-        return this.handleResponse<ITeacher>(res);
-    }
-
-    public async update(teacherId: string, data: Partial<ITeacher>): Promise<ITeacher> {
-        const res = await fetch(`${this.endpoint}/${teacherId}`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(data),
-        });
-        return this.handleResponse<ITeacher>(res);
-    }
-
-    public async delete(teacherId: string): Promise<{ success: boolean; message?: string }> {
-        const res = await fetch(`${this.endpoint}/${teacherId}`, {
-            method: 'DELETE'
-        });
-        return this.handleResponse(res);
-    }
+    constructor() { super('teachers'); }
+    public getAll() { return this.get<ITeacher[]>(); }
+    public getById(id: string) { return this.get<ITeacher>(id); }
+    public create(data: any) { return this.post<ITeacher>("", data); }
+    public update(id: string, data: any) { return this.put<ITeacher>(id, data); }
+    public deleteTeacher(id: string) { return this.deleteBase<any>(id); }
 }
 
 export const teacherService = new TeacherService();

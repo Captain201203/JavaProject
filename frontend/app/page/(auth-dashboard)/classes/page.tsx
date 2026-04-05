@@ -50,7 +50,7 @@ export default function ClassesPage() {
   const handleDelete = async (classId: string) => {
     if (confirm(`Bạn có chắc chắn muốn xóa lớp ${classId}?`)) {
       try {
-        await classService.delete(classId); 
+        await classService.deleteClass(classId); 
         setClasses(prev => prev.filter(c => c.classId !== classId));
         alert("Xóa lớp học thành công!");
       } catch (error: any) {

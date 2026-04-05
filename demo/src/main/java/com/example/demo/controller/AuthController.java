@@ -13,6 +13,7 @@ import com.example.demo.dto.LoginResponse;
 import com.example.demo.model.AccountModel;
 import com.example.demo.security.JwtTokenProvider;
 import com.example.demo.service.AuthService;
+import com.example.demo.service.RoleService; // ✨ Thêm import này để truy vấn RoleType trong AuthService
 
 @RestController
 @RequestMapping("/api/auth")
@@ -28,20 +29,26 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody LoginRequest loginRequest) {
         try {
-            // 1. Xác thực người dùng
+            // 1. Xác thực người dùng (AuthService đã tự nạp roleDetails vào user)
             AccountModel user = authService.authenticate(
                 loginRequest.getUsername(),
                 loginRequest.getPassword()
             );
 
-            // 2. Tạo JWT Token
-            String token = tokenProvider.generateToken(user.getUsername(), user.getRole());
+            // ✨ LẤY ROLE TYPE TỪ roleDetails
+            // Nếu không tìm thấy Role, mặc định là GUEST để tránh lỗi NullPointerException
+            String roleType = (user.getRoleDetails() != null) 
+                            ? user.getRoleDetails().getRoleType() 
+                            : "GUEST";
 
-            // 3. Trả về thông tin cần thiết cho Next.js
+            // 2. Tạo JWT Token với roleType (ADMIN/TEACHER/...)
+            String token = tokenProvider.generateToken(user.getUsername(), roleType);
+
+            // 3. Trả về LoginResponse cho Next.js
             return ResponseEntity.ok(new LoginResponse(
                 token, 
                 user.getUsername(), 
-                user.getRole(), 
+                roleType, // Trả về chuỗi ADMIN/TEACHER để Sidebar hiển thị đúng
                 user.getAccountId()
             ));
 

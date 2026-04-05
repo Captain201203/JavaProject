@@ -100,7 +100,7 @@ export default function StudentFormPage() {
         alert("Thành công: Đã thêm sinh viên mới!")
       }
 
-      router.push("/students")
+      router.push("/page/students")
       router.refresh()
     } catch (error: any) {
       alert("Lỗi: " + error.message)

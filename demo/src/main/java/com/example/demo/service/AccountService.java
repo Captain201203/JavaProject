@@ -8,15 +8,13 @@ import org.springframework.stereotype.Service;
 
 import com.example.demo.model.AccountModel;
 import com.example.demo.repository.AccountRepository;
+import com.example.demo.repository.RoleRepository; // Thêm import này để truy vấn RoleType trong AccountService
 
 @Service
 public class AccountService {
-
-    @Autowired
-    private AccountRepository accountRepository;
-
-    @Autowired
-    private PasswordEncoder passwordEncoder; // Tiêm PasswordEncoder đã cấu hình trong SecurityConfig
+    @Autowired private AccountRepository accountRepository;
+    @Autowired private RoleRepository roleRepository; // ✨ Thêm repository này
+    @Autowired private PasswordEncoder passwordEncoder;
 
     public List<AccountModel> getAccountList() {
         return accountRepository.findAll();
@@ -27,7 +25,12 @@ public class AccountService {
     }
 
     public AccountModel createAccount(AccountModel accountModel) {
-        // ✨ MÃ HÓA mật khẩu trước khi lưu mới
+        // Kiểm tra xem RoleId gửi lên có tồn tại trong bảng Roles không
+        if (accountModel.getRoleId() != null) {
+            roleRepository.findById(accountModel.getRoleId())
+                .orElseThrow(() -> new RuntimeException("Role ID không tồn tại!"));
+        }
+        
         accountModel.setPassword(passwordEncoder.encode(accountModel.getPassword()));
         return accountRepository.save(accountModel);
     }
@@ -36,12 +39,12 @@ public class AccountService {
         AccountModel a = accountRepository.findById(accountId).orElseThrow();
         a.setUsername(accountModel.getUsername());
         
-        // ✨ Kiểm tra nếu mật khẩu thay đổi thì mới mã hóa và cập nhật
         if (accountModel.getPassword() != null && !accountModel.getPassword().isEmpty()) {
             a.setPassword(passwordEncoder.encode(accountModel.getPassword()));
         }
         
-        a.setRole(accountModel.getRole());
+        // ✨ Cập nhật RoleId thay vì gán String role trực tiếp
+        a.setRoleId(accountModel.getRoleId()); 
         return accountRepository.save(a);
     }
 
