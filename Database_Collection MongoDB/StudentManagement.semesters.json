@@ -1,0 +1,11 @@
+[{
+  "_id": "HK1-2025-206",
+  "semesterName": "Học kỳ 1 năm học 2025-2026",
+  "startDate": {
+    "$date": "2026-04-01T00:00:00.000Z"
+  },
+  "endDate": {
+    "$date": "2026-04-05T00:00:00.000Z"
+  },
+  "_class": "com.example.demo.model.SemesterModel"
+}]

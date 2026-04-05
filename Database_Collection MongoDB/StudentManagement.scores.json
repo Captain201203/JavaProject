@@ -1,0 +1,17 @@
+[{
+  "_id": {
+    "$oid": "69d273e7c75c9a664f2b5b5d"
+  },
+  "studentId": "2280600161",
+  "subjectId": "CMP207",
+  "subjectName": "Lập trình hướng đối tượng",
+  "className": "22DTHG3",
+  "ex1Score": 10,
+  "ex2Score": 10,
+  "examScore": 10,
+  "finalScore": 10,
+  "gpa": 4,
+  "letterGrade": "A+",
+  "semester": "HK1-2025-206",
+  "_class": "com.example.demo.model.ScoreModel"
+}]

@@ -1,0 +1,10 @@
+[{
+  "_id": "2280600163",
+  "studentName": "Nguyễn Văn Thêm",
+  "email": "vuhoanganstudent@gmail.com",
+  "dateOfBirth": {
+    "$date": "2026-03-31T17:00:00.000Z"
+  },
+  "classId": "22DTHG3",
+  "_class": "com.example.demo.model.StudentModel"
+}]
