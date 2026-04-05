@@ -48,7 +48,7 @@ export default function NewStudentPage() {
       })
 
       alert("Thành công: Đã thêm sinh viên mới!")
-      router.push("/students") // Chuyển hướng về trang danh sách
+      router.push("/page/students") // Chuyển hướng về trang danh sách
       router.refresh()        // Làm mới dữ liệu Server Components
     } catch (error: any) {
       alert("Lỗi: " + error.message)

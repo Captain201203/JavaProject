@@ -5,22 +5,23 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
-import { Skeleton } from "@/components/ui/skeleton" // Giả định bạn dùng Shadcn UI
+import { Skeleton } from "@/components/ui/skeleton"
 import {
   LayoutDashboard, Users, BookOpen, GraduationCap,
-  BarChart3, Settings, PenTool, Calendar, BookMarked, UserCog
+  PenTool, Calendar, BookMarked, UserCog, LogOut, ShieldCheck
 } from "lucide-react"
 
+// Định nghĩa danh sách Menu
 const navItems = [
-  { title: "Dashboard", href: "/page/dashboard", icon: LayoutDashboard, roles: ["ADMIN", "TEACHER"] },
-  { title: "Input Scores", href: "/page/scores/input/semester", icon: PenTool, roles: ["ADMIN", "TEACHER"] },
-  { title: "Accounts", href: "/page/account", icon: UserCog, roles: ["ADMIN"] },
-  { title: "Students", href: "/page/students", icon: Users, roles: ["ADMIN", "TEACHER"] },
-  { title: "Classes", href: "/page/classes", icon: BookOpen, roles: ["ADMIN", "TEACHER"] },
-  { title: "Teachers", href: "/page/teachers", icon: GraduationCap, roles: ["ADMIN"] },
-  { title: "Majors", href: "/page/majors", icon: BookOpen, roles: ["ADMIN"] },
-  { title: "Semesters", href: "/page/semesters", icon: Calendar, roles: ["ADMIN"] },
-  { title: "Subjects", href: "/page/subjects", icon: BookMarked, roles: ["ADMIN", "TEACHER"] },
+  { title: "Dashboard", href: "/page/dashboard", icon: LayoutDashboard, roles: ["TEACHER", "STUDENT"] },
+  { title: "Input Scores", href: "/page/scores", icon: PenTool, roles: ["TEACHER"] },
+  { title: "Accounts", href: "/page/account", icon: UserCog, roles: [] }, // Chỉ Admin thấy (mảng trống vì logic Admin auto-pass)
+  { title: "Students", href: "/page/students", icon: Users, roles: ["TEACHER"] },
+  { title: "Classes", href: "/page/classes", icon: BookOpen, roles: ["TEACHER"] },
+  { title: "Teachers", href: "/page/teachers", icon: GraduationCap, roles: [] },
+  { title: "Majors", href: "/page/majors", icon: BookOpen, roles: [] },
+  { title: "Semesters", href: "/page/semesters", icon: Calendar, roles: [] },
+  { title: "Subjects", href: "/page/subjects", icon: BookMarked, roles: ["TEACHER"] },
 ]
 
 export function Sidebar() {
@@ -36,70 +37,94 @@ export function Sidebar() {
     })
   }, [])
 
-  // Dùng useMemo để tránh tính toán lại mỗi lần re-render
+  // ✨ LOGIC LỌC THÔNG MINH: Admin thấy tất cả, các role khác lọc theo mảng roles
   const filteredNavItems = useMemo(() => {
+    if (!userData.role) return []
+    if (userData.role === "ADMIN") return navItems // Admin thấy hết
     return navItems.filter(item => item.roles.includes(userData.role))
   }, [userData.role])
 
-  // Tránh lỗi Hydration bằng cách không render gì trước khi mounted
-  if (!mounted) return <div className="w-64 border-r h-screen bg-background" />
+  const handleLogout = () => {
+    localStorage.clear()
+    window.location.href = "/page/login"
+  }
+
+  if (!mounted) return <div className="w-64 border-r h-screen bg-background animate-pulse" />
 
   return (
-    <aside className="flex h-screen w-64 flex-col border-r bg-card shadow-sm">
-      <div className="px-6 py-6">
+    <aside className="flex h-screen w-64 flex-col border-r bg-white shadow-sm overflow-hidden">
+      {/* Logo Section */}
+      <div className="px-6 py-8">
         <div className="flex items-center gap-3">
-            <div className="bg-teal-600 p-2 rounded-lg">
-                <BookMarked className="text-white w-5 h-5" />
-            </div>
-            <span className="text-xl font-bold tracking-tight text-teal-700">EduManage</span>
+          <div className="bg-teal-600 p-2 rounded-xl shadow-lg shadow-teal-200">
+            <BookMarked className="text-white w-6 h-6" />
+          </div>
+          <div className="flex flex-col">
+            <span className="text-xl font-bold tracking-tight text-slate-800 leading-none">EduManage</span>
+            <span className="text-[10px] text-teal-600 font-bold uppercase tracking-tighter mt-1">Hệ thống quản lý</span>
+          </div>
         </div>
       </div>
 
-      <nav className="flex-1 px-3 space-y-1 overflow-y-auto custom-scrollbar">
+      {/* Navigation Section */}
+      <nav className="flex-1 px-4 space-y-1 overflow-y-auto scrollbar-hide py-2">
         {filteredNavItems.length > 0 ? (
           filteredNavItems.map((item) => {
-            // Kiểm tra active link thông minh hơn
             const isActive = item.href === "/page/dashboard" 
-                ? pathname === item.href 
-                : pathname.startsWith(item.href)
+              ? pathname === item.href 
+              : pathname.startsWith(item.href)
 
             return (
               <Link
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "group flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-all",
+                  "group flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition-all duration-200",
                   isActive
-                    ? "bg-teal-600 text-white shadow-md shadow-teal-200"
-                    : "text-muted-foreground hover:bg-teal-50 hover:text-teal-700"
+                    ? "bg-teal-600 text-white shadow-lg shadow-teal-200 translate-x-1"
+                    : "text-slate-500 hover:bg-teal-50 hover:text-teal-700"
                 )}
               >
-                <item.icon className={cn("h-5 w-5", isActive ? "text-white" : "group-hover:text-teal-600")} />
+                <item.icon className={cn("h-5 w-5", isActive ? "text-white" : "group-hover:scale-110 transition-transform")} />
                 {item.title}
               </Link>
             )
           })
         ) : (
-          <div className="p-4 space-y-3">
-             <Skeleton className="h-8 w-full" />
-             <Skeleton className="h-8 w-full" />
-             <Skeleton className="h-8 w-full" />
+          <div className="space-y-3 px-2">
+            <Skeleton className="h-10 w-full rounded-xl" />
+            <Skeleton className="h-10 w-full rounded-xl" />
+            <Skeleton className="h-10 w-full rounded-xl" />
           </div>
         )}
       </nav>
 
-      <div className="p-4 border-t bg-slate-50/50">
-        <div className="flex items-center gap-3 p-2 rounded-lg border bg-white shadow-sm">
-          <Avatar className="h-9 w-9 border-2 border-teal-100">
-            <AvatarFallback className="bg-teal-50 text-teal-700 text-xs font-bold uppercase">
+      {/* User Info & Logout Section */}
+      <div className="p-4 mt-auto border-t bg-slate-50/80">
+        <div className="flex items-center gap-3 p-3 rounded-2xl bg-white border border-slate-100 shadow-sm mb-3">
+          <Avatar className="h-10 w-10 border-2 border-teal-100 ring-2 ring-white">
+            <AvatarFallback className="bg-teal-600 text-white text-xs font-bold uppercase">
               {userData.username.substring(0, 2)}
             </AvatarFallback>
           </Avatar>
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-semibold truncate leading-none mb-1">{userData.username.split('@')[0]}</p>
-            <p className="text-[10px] font-bold text-teal-600 uppercase tracking-widest">{userData.role}</p>
+            <p className="text-xs font-bold text-slate-800 truncate mb-0.5">
+               {userData.username.split('@')[0]}
+            </p>
+            <div className="flex items-center gap-1">
+               <ShieldCheck className="w-3 h-3 text-teal-600" />
+               <p className="text-[9px] font-extrabold text-teal-600 uppercase tracking-widest">{userData.role}</p>
+            </div>
           </div>
         </div>
+
+        <button 
+          onClick={handleLogout}
+          className="w-full flex items-center justify-center gap-2 py-2.5 text-xs font-bold text-red-500 hover:bg-red-50 rounded-xl transition-colors border border-transparent hover:border-red-100"
+        >
+          <LogOut className="w-4 h-4" />
+          Đăng xuất
+        </button>
       </div>
     </aside>
   )

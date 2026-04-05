@@ -1,6 +1,7 @@
 export interface ILoginResponse {
+  token: string;      // ✨ BẮT BUỘC: Phải có trường này để lưu JWT
   accountId: string;
-  username: string; // Khớp với trường userName ở Backend
+  username: string;   
   role: 'ADMIN' | 'TEACHER' | 'STUDENT';
-  // Password trả về null nên không cần định nghĩa hoặc để optional
+  // password?: string; // Có thể để optional hoặc bỏ qua vì Backend trả về null
 }
