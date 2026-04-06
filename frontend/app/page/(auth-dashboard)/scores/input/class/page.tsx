@@ -23,7 +23,6 @@ function ClassSelectionContent() {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    // Bảo vệ luồng dữ liệu
     if (!semester || !major || !subject) {
       router.push("/page/scores/input/semester")
       return
@@ -34,8 +33,24 @@ function ClassSelectionContent() {
   const loadClasses = async () => {
     try {
       setLoading(true)
-      const data = await classService.getAll()
-      // Đảm bảo dữ liệu là mảng
+      
+      // 1. ✨ LẤY THÔNG TIN ROLE VÀ ID TỪ LOCALSTORAGE
+      const userRole = localStorage.getItem("user_role")
+      // Theo ảnh của bạn, ID giảng viên đang lưu ở key "student_session"
+      const teacherId = localStorage.getItem("student_session") 
+
+      let data: IClass[] = []
+
+      // 2. ✨ CHIA LOGIC GỌI API
+      if (userRole === "TEACHER" && teacherId) {
+        console.log("Đang tải lớp cho Giảng viên:", teacherId)
+        // Gọi hàm lọc mà bạn đã viết ở Backend
+        data = await classService.getClassesByTeacher(teacherId)
+      } else {
+        // Nếu là ADMIN thì mới thấy tất cả
+        data = await classService.getAll()
+      }
+      
       setClasses(Array.isArray(data) ? data : [])
     } catch (error) {
       console.error("Lỗi tải danh sách lớp:", error)

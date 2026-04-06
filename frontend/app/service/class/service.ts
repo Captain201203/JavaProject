@@ -13,5 +13,9 @@ class ClassService extends BaseApiService {
     public countStudentsInClass(classId: string) {
         return this.get<{ classId: string; studentCount: number }>(`${classId}/students/count`);
     }
+
+    public getClassesByTeacher(teacherId: string) {
+        return this.get<IClass[]>(`teacher/${teacherId}`);
+    }
 }
 export const classService = new ClassService();

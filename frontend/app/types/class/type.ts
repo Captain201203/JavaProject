@@ -3,6 +3,8 @@ export interface IClass{
     classId: string;
     className: string;
     majorName: string;
+    teacherId: string;
     teacherName: string;
+
 
 }
