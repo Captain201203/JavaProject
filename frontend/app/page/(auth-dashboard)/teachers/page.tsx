@@ -50,7 +50,7 @@ export default function TeachersPage() {
   const handleDelete = async (teacherId: string) => {
     if (confirm(`Bạn có chắc muốn xóa giảng viên có mã ${teacherId}?`)) {
       try {
-        await teacherService.delete(teacherId);
+        await teacherService.deleteTeacher(teacherId);
         setTeachers((prev) => prev.filter((t) => t.teacherId !== teacherId));
         alert("Xóa giảng viên thành công!");
       } catch (error: any) {

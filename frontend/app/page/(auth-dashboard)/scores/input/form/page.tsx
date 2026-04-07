@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation"
 import { scoreService } from "@/app/service/score/service"
 import { studentService } from "@/app/service/student/service"
 import { subjectService } from "@/app/service/subject/service"
+import { classService } from "@/app/service/class/service" // ✨ Import thêm classService
 import { IStudent } from "@/app/types/student/type"
 import { ISubject } from "@/app/types/subject/type"
 import { IScore } from "@/app/types/score/type"
@@ -13,7 +14,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { Loader2, Save, ChevronLeft, Trash2, Edit2 } from "lucide-react"
+import { Loader2, Save, ChevronLeft, Trash2, Edit2, AlertCircle } from "lucide-react"
 
 function ScoreInputFormContent() {
   const router = useRouter()
@@ -30,6 +31,7 @@ function ScoreInputFormContent() {
   const [scoresList, setScoresList] = useState<IScore[]>([])
   const [loading, setLoading] = useState(true)
   const [submitting, setSubmitting] = useState(false)
+  const [isAuthorized, setIsAuthorized] = useState(true) // ✨ State kiểm tra quyền
 
   const [ex1Score, setEx1Score] = useState("")
   const [ex2Score, setEx2Score] = useState("")
@@ -48,9 +50,23 @@ function ScoreInputFormContent() {
   const loadData = async () => {
     try {
       setLoading(true);
-      console.log("--- BẮT ĐẦU LOAD DATA ---");
-      console.log("Params từ URL:", { semester, subject, classId, studentId });
+      setError("");
 
+      // 1. ✨ KIỂM TRA QUYỀN SỞ HỮU LỚP HỌC
+      const userRole = localStorage.getItem("user_role");
+      const currentTeacherId = localStorage.getItem("user_accountId");
+
+      if (userRole === "TEACHER" && currentTeacherId) {
+        const classInfo = await classService.getById(classId!);
+        // So sánh teacherId của lớp với ID của giảng viên đang đăng nhập
+        if (classInfo.teacherId !== currentTeacherId) {
+          setIsAuthorized(false);
+          setLoading(false);
+          return;
+        }
+      }
+
+      // 2. LOAD DỮ LIỆU NHƯ CŨ
       const [studentData, subjectDataResult, allScores] = await Promise.all([
         studentService.getById(studentId!),
         subjectService.getById(subject!),
@@ -60,74 +76,28 @@ function ScoreInputFormContent() {
       setStudent(studentData);
       setSubjectData(subjectDataResult);
 
-      console.log("Tổng số bản ghi điểm nhận được từ Server:", allScores?.length);
-
       if (Array.isArray(allScores)) {
-        // Log bản ghi đầu tiên để kiểm tra cấu trúc trường (ví dụ subjectId hay subject_id)
-        if (allScores.length > 0) {
-          console.log("Cấu trúc 1 bản ghi mẫu từ DB:", allScores[0]);
-        }
-
-        const filteredScores = allScores.filter(s => {
-          const matchClass = String(s.className).trim() === String(classId).trim();
-          const matchSubject = String(s.subjectId).trim() === String(subject).trim();
-          const matchSemester = String(s.semester).trim() === String(semester).trim();
-
-          // Log chi tiết lý do tại sao một bản ghi bị loại bỏ
-          if (s.studentId === studentId) {
-             console.log(`Kiểm tra khớp cho SV ${s.studentId}:`, {
-                matchClass, 
-                dbClass: s.className, urlClass: classId,
-                matchSubject, 
-                dbSub: s.subjectId, urlSub: subject,
-                matchSemester,
-                dbSem: s.semester, urlSem: semester
-             });
-          }
-
-          return matchClass && matchSubject && matchSemester;
-        });
-
-        console.log("Kết quả sau khi lọc (filteredScores):", filteredScores);
+        const filteredScores = allScores.filter(s => 
+          String(s.className).trim() === String(classId).trim() &&
+          String(s.subjectId).trim() === String(subject).trim() &&
+          String(s.semester).trim() === String(semester).trim()
+        );
         setScoresList(filteredScores);
-      } else {
-        console.error("Dữ liệu allScores không phải là mảng:", allScores);
       }
 
     } catch (err: any) {
-      console.error("Lỗi trong loadData:", err);
       setError("Không thể tải dữ liệu.");
     } finally {
       setLoading(false);
-      console.log("--- KẾT THÚC LOAD DATA ---");
     }
   }
 
-  // ... các hàm handleEdit, handleDelete, handleSubmit giữ nguyên logic cũ ...
-  const handleEdit = (score: IScore) => {
-    setEditingScoreId(score.id || null)
-    setEx1Score(score.ex1Score.toString())
-    setEx2Score(score.ex2Score.toString())
-    setExamScore(score.examScore.toString())
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-  }
-
-  const handleDelete = async (id: string) => {
-    if (!confirm("Bạn có chắc chắn muốn xóa điểm này không?")) return
-    try {
-      await scoreService.delete(id)
-      alert("Xóa thành công!")
-      loadData()
-    } catch (err) {
-      alert("Lỗi khi xóa điểm")
-    }
-  }
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setSubmitting(true)
     try {
       const scoreData: Partial<IScore> = {
-        id: editingScoreId || undefined, // QUAN TRỌNG: Gửi kèm ID nếu đang ở chế độ sửa
+        id: editingScoreId || undefined,
         studentId: student?.studentId,
         subjectId: subject!,
         subjectName: subjectData?.subjectName,
@@ -140,19 +110,46 @@ function ScoreInputFormContent() {
 
       await scoreService.upsertScore(scoreData)
       alert(editingScoreId ? "Cập nhật thành công!" : "Lưu điểm thành công!")
-      
-      // Reset form
       setEx1Score(""); setEx2Score(""); setExamScore(""); setEditingScoreId(null)
       loadData()
     } catch (err: any) {
-      // Hiển thị message lỗi từ Backend trả về
       setError(err.message || "Lỗi khi lưu điểm");
     } finally {
       setSubmitting(false)
     }
   }
 
+  const handleEdit = (score: IScore) => {
+    setEditingScoreId(score.id || null)
+    setEx1Score(score.ex1Score.toString())
+    setEx2Score(score.ex2Score.toString())
+    setExamScore(score.examScore.toString())
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const handleDelete = async (id: string) => {
+    if (!confirm("Bạn có chắc chắn muốn xóa điểm này không?")) return
+    try {
+      await scoreService.delete(id)
+      loadData()
+    } catch (err) {
+      alert("Lỗi khi xóa điểm")
+    }
+  }
+
   if (loading) return <div className="flex h-screen items-center justify-center"><Loader2 className="animate-spin text-teal-600" /></div>
+
+  // ✨ GIAO DIỆN KHI KHÔNG CÓ QUYỀN TRUY CẬP
+  if (!isAuthorized) {
+    return (
+      <div className="flex flex-col h-screen items-center justify-center space-y-4">
+        <AlertCircle className="w-16 h-16 text-red-500" />
+        <h2 className="text-xl font-bold">Truy cập bị từ chối</h2>
+        <p className="text-muted-foreground">Bạn không được phân công giảng dạy lớp này.</p>
+        <Button onClick={() => router.push("/page/dashboard")}>Quay lại Dashboard</Button>
+      </div>
+    )
+  }
 
   return (
     <div className="flex min-h-screen bg-background">
@@ -167,6 +164,7 @@ function ScoreInputFormContent() {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            {/* Form nhập điểm */}
             <Card className="lg:col-span-1 h-fit shadow-md border-t-4 border-teal-600">
               <CardHeader>
                 <CardTitle className="text-lg">{editingScoreId ? "Chỉnh sửa điểm" : "Nhập điểm mới"}</CardTitle>
@@ -196,6 +194,7 @@ function ScoreInputFormContent() {
               </CardContent>
             </Card>
 
+            {/* Bảng danh sách điểm */}
             <Card className="lg:col-span-2 shadow-md">
               <CardHeader>
                 <CardTitle className="text-lg flex items-center justify-between">
@@ -225,7 +224,6 @@ function ScoreInputFormContent() {
                             <TableCell>{s.ex2Score}</TableCell>
                             <TableCell>{s.examScore}</TableCell>
                             <TableCell className="font-bold text-teal-700">
-                               {/* Ưu tiên dùng finalScore từ server nếu có */}
                               {s.finalScore ? s.finalScore.toFixed(1) : ((s.ex1Score + s.ex2Score + s.examScore) / 3).toFixed(1)}
                             </TableCell>
                             <TableCell className="text-right space-x-2">

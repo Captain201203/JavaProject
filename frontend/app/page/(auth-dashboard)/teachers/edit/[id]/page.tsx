@@ -111,7 +111,7 @@ export default function EditTeacherPage() {
     try {
       await teacherService.update(teacherIdParam, formData);
       alert("Cập nhật thông tin giảng viên thành công!");
-      router.push("/teachers");
+      router.push("/page/teachers");
       router.refresh();
     } catch (error: any) {
       console.error("Error updating teacher:", error);

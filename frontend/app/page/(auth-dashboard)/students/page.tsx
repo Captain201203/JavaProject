@@ -47,7 +47,7 @@ export default function StudentListPage() {
   const handleDelete = async (studentId: string) => {
     if (confirm(`Bạn có chắc muốn xóa sinh viên mã ${studentId}?`)) {
       try {
-        await studentService.delete(studentId)
+        await studentService.deleteStudent(studentId)
         setStudents(prev => prev.filter(s => s.studentId !== studentId))
         alert("Đã xóa sinh viên thành công")
       } catch (error) {

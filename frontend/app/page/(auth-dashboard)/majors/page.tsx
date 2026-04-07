@@ -41,7 +41,7 @@ export default function MajorsPage() {
   const handleDelete = async (majorId: string) => {
     if (confirm(`Xóa chuyên ngành ${majorId}? Hành động này không thể hoàn tác.`)) {
       try {
-        await majorService.delete(majorId);
+        await majorService.deleteMajor(majorId);
         setMajors(prev => prev.filter(m => m.majorId !== majorId));
         alert("Xóa thành công!");
       } catch (error: any) {

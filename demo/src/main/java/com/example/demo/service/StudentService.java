@@ -50,32 +50,31 @@ public class StudentService {
 
    @Transactional
     public StudentModel createStudent(StudentModel student) {
-        // 1. Kiểm tra tồn tại MSSV
+        
         if (studentRepository.existsById(student.getStudentId())) {
             throw new RuntimeException("Student with MSSV " + student.getStudentId() + " already exists");
         }
 
-        // 2. Kiểm tra tồn tại Lớp học
+     
         if (classRepository.findById(student.getClassId()).isEmpty()) {
             throw new RuntimeException("Class does not exist");
         }
 
-        // 3. Kiểm tra trùng lặp Email
+        
         if (accountRepository.existsByUsername(student.getEmail())) {
             throw new RuntimeException("Email already used for another account");
         }
 
-        // 4. Lưu sinh viên vào DB
+      
         StudentModel savedStudent = studentRepository.save(student);
 
-        // 5. Tạo và lưu Account
         AccountModel newAccount = new AccountModel();
         newAccount.setUsername(savedStudent.getEmail());
         
-        // ✨ MÃ HÓA MẬT KHẨU: Dùng MSSV làm pass và mã hóa nó
+       
         newAccount.setPassword(passwordEncoder.encode(savedStudent.getStudentId()));
 
-        // ✨ LẤY ROLE ID TỪ DATABASE (Đảm bảo ID chính xác)
+       
         String roleId = roleRepository.findByRoleType("STUDENT")
                 .map(RoleModel::getRoleId)
                 .orElseThrow(() -> new RuntimeException("Hệ thống chưa cấu hình Role STUDENT!"));

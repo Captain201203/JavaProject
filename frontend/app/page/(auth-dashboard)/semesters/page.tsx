@@ -48,7 +48,7 @@ export default function SemesterListPage() {
   const handleDelete = async (semesterId: string) => {
     if (confirm(`Bạn có chắc muốn xóa học kì này?`)) {
       try {
-        await semesterService.delete(semesterId)
+        await semesterService.deleteSemester(semesterId)
         setSemesters(prev => prev.filter(s => ( s.semesterId !== semesterId)))
         alert("Xóa thành công!")
       } catch (error: any) {

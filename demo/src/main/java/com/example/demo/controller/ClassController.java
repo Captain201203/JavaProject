@@ -54,5 +54,10 @@ public class ClassController {
         return ResponseEntity.noContent().build(); // Trả về 204 No Content
     }
 
+    @GetMapping("/teacher/{teacherId}")
+    public ResponseEntity<List<ClassModel>> getClassesByTeacher(@PathVariable String teacherId) {
+        return ResponseEntity.ok(classService.getClassesByTeacher(teacherId));
+    }
+
     
 }

@@ -40,7 +40,7 @@ export default function SubjectListPage() {
   const handleDelete = async (subjectId: string) => {
     if (confirm(`Bạn có chắc muốn xóa môn học mã ${subjectId}?`)) {
       try {
-        await subjectService.delete(subjectId)
+        await subjectService.deleteSubject(subjectId)
         setSubjects(prev => prev.filter(s => s.subjectId !== subjectId))
         alert("Xóa thành công!")
       } catch (error: any) {

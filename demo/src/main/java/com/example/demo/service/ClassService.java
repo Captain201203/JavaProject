@@ -23,15 +23,29 @@ public class ClassService {
     }
     
     public ClassModel createClass(ClassModel classModel) {
-        if(classRepository.existsById(classModel.getClassId())){
+        // Sử dụng existsByClassId đã định nghĩa trong Repository
+        if(classRepository.existsByClassId(classModel.getClassId())){
             throw new RuntimeException("Class already exist");
         }
         return classRepository.save(classModel);
     }
     
     public ClassModel updateClass(String classId, ClassModel classModel) {
-        ClassModel c = classRepository.findById(classId).orElseThrow(()->new RuntimeException("Class does not exist"));
+        // 1. Tìm lớp cũ
+        ClassModel c = classRepository.findById(classId)
+                .orElseThrow(() -> new RuntimeException("Class does not exist"));
+        
+        // 2. Cập nhật ĐẦY ĐỦ các trường từ classModel truyền vào
         c.setClassName(classModel.getClassName());
+        
+        // ✨ THÊM 2 DÒNG NÀY ĐỂ FIX LỖI NULL
+        c.setTeacherId(classModel.getTeacherId()); 
+        c.setTeacherName(classModel.getTeacherName());
+        
+        // Nếu bạn có trường majorName trong Model, hãy thêm cả dòng này:
+        // c.setMajorName(classModel.getMajorName()); 
+
+        // 3. Lưu lại
         return classRepository.save(c);
     }
     
@@ -40,6 +54,10 @@ public class ClassService {
             throw new RuntimeException("Class does not exist");
         }
         classRepository.deleteById(classId);
+    }
+
+    public List<ClassModel> getClassesByTeacher(String teacherId) {
+        return classRepository.findByTeacherId(teacherId);
     }
     
     
